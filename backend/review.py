@@ -38,7 +38,19 @@ def inspect_source(source):
     except (RecursionError, OverflowError) as exc:
         raise ValueError("This syntax is too deeply nested. Review a smaller function.") from exc
 
-    for node in ast.walk(root):
+    # Parsing alone accepts a return in a module or class. Track the nearest
+    # enclosing scope, including a class declared inside a function.
+    stack = [(root, False)]
+    while stack:
+        node, in_function = stack.pop()
+        if isinstance(node, ast.Return) and not in_function:
+            add(node, "PY108", "error", "Return outside a function",
+                "A return statement must be inside a function. Check the indentation or assign a value instead.")
+        if isinstance(node, ast.ClassDef):
+            in_function = False
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            in_function = True
+        stack.extend((child, in_function) for child in reversed(list(ast.iter_child_nodes(node))))
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
             for default in node.args.defaults + node.args.kw_defaults:
                 if mutable(default):

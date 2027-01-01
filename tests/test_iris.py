@@ -6,10 +6,11 @@ import threading
 import unittest
 from unittest.mock import patch
 
-import assistant
-from iris import make_server
-from review import inspect_source
-from workspace import initialize, run
+from backend import assistant
+from backend.server import make_server
+from backend.review import inspect_source
+from backend.storage import initialize
+from backend.workspace import run
 
 
 class Checks(unittest.TestCase):
@@ -17,6 +18,13 @@ class Checks(unittest.TestCase):
         code = "def free(total, used, history=[]):\n    try:\n        return total - used or None\n    except:\n        return None"
         self.assertEqual([(item["line"], item["rule"]) for item in inspect_source(code)],
                          [(1, "PY101"), (3, "PY103"), (4, "PY102")])
+
+    def test_return_outside_function(self):
+        result = inspect_source("return 1")
+        self.assertEqual([(f["line"], f["rule"]) for f in result], [(1, "PY108")])
+        self.assertEqual(inspect_source("def f():\n    class C:\n        return 1")[0]["line"], 3)
+        self.assertEqual(inspect_source("def value():\n    return 1"), [])
+        self.assertEqual(inspect_source("if True:\n    return 1")[0]["line"], 2)
 
     def test_clean_and_syntax_error(self):
         self.assertEqual(inspect_source("def free(total, used):\n    return total - used"), [])
@@ -94,7 +102,7 @@ class Workspace(unittest.TestCase):
         self.assertEqual(result["total"], 100)
         self.assertEqual(len(result["findings"]), 75)
 
-    @patch("assistant.request")
+    @patch("backend.assistant.request")
     def test_local_model_interface(self, fake):
         fake.side_effect = [{"models": [{"name": "tiny", "size": 200}]}, {},
                             {"message": {"content": "Try a guard."}}]
@@ -103,7 +111,7 @@ class Workspace(unittest.TestCase):
         self.assertEqual(fake.call_args.args[0], "/api/chat")
         self.assertFalse(fake.call_args.args[1]["stream"])
 
-    @patch("assistant.request")
+    @patch("backend.assistant.request")
     def test_cloud_and_unavailable_models(self, fake):
         fake.return_value = {"models": [{"name": "remote:cloud", "size": 100},
                                         {"name": "remote", "size": 1, "remote_host": "example"},
@@ -116,7 +124,7 @@ class Workspace(unittest.TestCase):
         self.assertEqual(self.do("models")["error"], "Offline")
         self.assertIsInstance(self.review(), int)
 
-    @patch("assistant.reply", return_value="Result")
+    @patch("backend.assistant.reply", return_value="Result")
     def test_chat_context_respects_projects_and_modes(self, reply):
         other = self.do("newProject", name="Other")["id"]
         for project, mode in [(1,"Review"), (1,"Decision"), (other,"Review"), (1,"Review")]:
@@ -155,6 +163,11 @@ class Server(unittest.TestCase):
             return json.loads(body) if "application/json" in reply.getheader("Content-Type") else body
         finally:
             client.close()
+
+    def test_readiness(self):
+        self.assertEqual(self.query("/api/health"), {"status": "ok", "database": True, "frontend": True})
+        with patch("backend.server.ready", return_value=False):
+            self.assertFalse(self.query("/api/health", expect=503)["database"])
 
     def test_assets_and_private_files(self):
         self.assertEqual(self.server.server_address[0], "127.0.0.1")

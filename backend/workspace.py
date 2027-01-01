@@ -1,40 +1,13 @@
 """Project-scoped persistence. The database belongs to the current OS user."""
 from contextlib import closing
 import json
-from pathlib import Path
 import sqlite3
 import threading
 
-import assistant
-from review import check_text, inspect_source, MAX_SOURCE, MAX_FINDINGS
+from . import assistant
+from .review import check_text, inspect_source, MAX_SOURCE, MAX_FINDINGS
 
 MODEL_SLOT = threading.Lock()
-
-
-def initialize(path):
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(path)) as db:
-        db.executescript("""
-        CREATE TABLE IF NOT EXISTS project (
-          id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE);
-        INSERT OR IGNORE INTO project (id, name) VALUES (1, 'My workspace');
-        CREATE TABLE IF NOT EXISTS review (
-          id INTEGER PRIMARY KEY, project INTEGER NOT NULL REFERENCES project,
-          name TEXT NOT NULL, source TEXT NOT NULL, findings TEXT NOT NULL,
-          total INTEGER NOT NULL, feedback TEXT NOT NULL DEFAULT '',
-          created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
-        CREATE TABLE IF NOT EXISTS task (
-          id INTEGER PRIMARY KEY, project INTEGER NOT NULL REFERENCES project,
-          title TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
-          review INTEGER REFERENCES review);
-        CREATE TABLE IF NOT EXISTS exchange (
-          id INTEGER PRIMARY KEY, project INTEGER NOT NULL REFERENCES project,
-          mode TEXT NOT NULL, model TEXT NOT NULL, question TEXT NOT NULL,
-          answer TEXT NOT NULL, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
-        CREATE INDEX IF NOT EXISTS recent_reviews ON review(project, id);
-        CREATE INDEX IF NOT EXISTS project_tasks ON task(project, done, id);
-        CREATE INDEX IF NOT EXISTS recent_questions ON exchange(project, id);
-        """)
 
 
 def require_id(value):

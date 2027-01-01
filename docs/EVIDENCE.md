@@ -1,0 +1,23 @@
+# Verification record
+
+**Development workspace · 2 January 2027 IST**
+
+This record covers the repository reorganization and first schema migration. The pre-change implementation was [fc5fe2c](https://github.com/nasanasaaltron-a11y/Iris0001/commit/fc5fe2c873895381dcf0768679f539d830c04dae). The working environment used Python 3.12.16 and Node 24.24.0 on Linux.
+
+| Check | Observed result |
+| --- | --- |
+| Original Python suite | 16 tests passed |
+| New regression before PY108 | A top-level return produced an empty list. The focused test failed |
+| Updated Python suite | 22 tests passed, including syntax scope, readiness and storage compatibility |
+| `node --check frontend/app.js` | Passed syntax validation |
+| `python scripts/check.py` | Passed static asset requests, readiness, review, feedback, task link, project separation, cold database copy and restart |
+| API exercise with synthetic data | All ten actions returned expected shapes. Discovery and chat used simulated responses |
+| Baseline upgrade | A database produced by the original code retained a linked task and feedback after upgrade |
+| SQLite checks on copied data | Integrity returned ok and the foreign key check returned no rows |
+| Parking example | PY101 on line 1, PY103 on line 7, PY102 on line 8 |
+
+## Evidence still needed
+
+The earlier cloud browser could not open the loopback preview. Browser layout, keyboard behavior, actual Android use, Windows launcher execution and real Ollama inference remain unverified. There is no measured production capacity, verified live mail, voice or remote execution. The release gate remains open.
+
+Repeat checks against the exact commit being evaluated. Append new evidence only when it changes readiness. Keep full raw logs and private user data out of the public repository.
