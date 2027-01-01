@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRIS · Workspace</title>
+<link rel="icon" href="/iris.svg">
+<link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand"><img src="/iris.svg" width="35" alt="">IRIS</div>
+    <button id="switch" class="workspace" aria-label="Switch or create project"><span data-icon="folder"></span><strong id="projectName">My workspace</strong><span data-icon="down"></span></button>
+    <nav aria-label="Workspace">
+      <button data-page="review" class="active"><span data-icon="code"></span>Code review</button>
+      <button data-page="assistant"><span data-icon="spark"></span>Assistant</button>
+      <button data-page="tasks"><span data-icon="check"></span>Tasks<small id="todoCount"></small></button>
+      <button data-page="history"><span data-icon="history"></span>History</button>
+    </nav>
+    <div class="recent"><div class="label">Recent reviews</div><div id="recent"></div></div>
+    <button class="settings" id="settings"><span data-icon="settings"></span>Model settings</button>
+  </aside>
+  <main>
+    <header>
+      <div class="crumb"><span data-icon="grid"></span> Workspace <span class="sep">/</span> <b id="crumb">Code review</b></div>
+      <div class="status"><span data-icon="lock"></span>Local storage</div>
+      <button id="modelButton"><i></i><span id="modelLabel">Local AI</span></button>
+    </header>
+    <div class="body">
+      <section id="review">
+        <div class="heading">
+          <div><h1>Code review</h1><p>Check Python code locally without running it.</p></div>
+          <button id="new"><span data-icon="plus"></span>New review</button>
+        </div>
+        <div class="grid">
+          <article class="editor">
+            <div class="bar">
+              <span class="py" data-icon="file"></span>
+              <input id="filename" aria-label="File name" autocomplete="off" maxlength="100" value="parking.py">
+              <span id="previewTag">Example</span>
+              <button class="flat" id="import" title="Open a Python file"><span data-icon="upload"></span>Open file</button>
+              <input type="file" id="file" accept=".py" hidden>
+            </div>
+            <div class="codebox">
+              <div id="numbers" aria-hidden="true"></div>
+              <div class="codepane">
+                <pre id="colors" aria-hidden="true"></pre>
+                <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" maxlength="50000" placeholder="Paste Python code here…" aria-label="Python source code"></textarea>
+              </div>
+            </div>
+            <div class="bar bottom"><span id="lines"></span><button id="example" class="flat">Load example</button><button class="primary" id="run"><span data-icon="play"></span>Review &amp; save</button></div>
+          </article>
+          <article class="result">
+            <div class="bar"><span data-icon="scan"></span><h2>Findings</h2><small id="count"></small><span id="kind">Static checks</span></div>
+            <div id="findings" aria-live="polite"></div>
+            <div id="resultActions" hidden>
+              <button id="feedback"><span data-icon="message"></span>Feedback</button>
+              <button id="discuss"><span data-icon="spark"></span>Ask IRIS</button>
+            </div>
+          </article>
+        </div>
+        <p class="hint" id="reviewHint"></p>
+      </section>
+      <section id="tasks" hidden>
+        <div class="heading"><div><h1>Tasks</h1><p id="taskSummary"></p></div></div>
+        <form id="addTask"><input required maxlength="200" placeholder="What needs attention?" aria-label="New task" id="taskName"><button class="primary">Add task</button></form>
+        <div id="taskList"></div>
+      </section>
+      <section id="history" hidden>
+        <div class="heading"><div><h1>Review history</h1><p>Reopen saved code, findings and your notes.</p></div></div>
+        <div id="archive"></div>
+      </section>
+      <section id="assistant" hidden>
+        <div class="heading"><div><h1>Assistant</h1><p>Ask a local model. Each project keeps its own conversation.</p></div>
+          <button id="configure"><span data-icon="settings"></span>Model settings</button>
+        </div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form id="compose">
+          <textarea id="question" required maxlength="5000" rows="3" aria-label="Message" placeholder="Ask IRIS about a decision, design or code…"></textarea>
+          <div class="tools"><select id="mode" aria-label="Mode"></select><button id="ask" class="primary">Ask IRIS <span data-icon="send"></span></button></div>
+        </form>
+        <p id="chatHint" class="hint"></p>
+      </section>
+    </div>
+  </main>
+</div>
+<dialog id="projects">
+  <button class="x flat" aria-label="Close" data-icon="close"></button><h2>Projects</h2>
+  <div id="projectList"></div>
+  <form id="createProject"><label for="projectInput">New project</label>
+    <input id="projectInput" required maxlength="50" placeholder="Project name"><button class="primary">Create project</button>
+  </form>
+</dialog>
+<dialog id="models">
+  <button class="x flat" aria-label="Close" data-icon="close"></button><h2>Local AI</h2>
+  <p>IRIS uses a local Ollama service for chat. Code checks, tasks and history work without a model.</p>
+  <label for="model">Installed model</label><select id="model"></select>
+  <p class="hint" id="modelInfo"></p>
+  <button id="refresh"><span data-icon="history"></span>Refresh models</button>
+  <p>For a local model, install Ollama separately and run <code>ollama pull qwen3.5:4b</code> if you want to download it. Refresh this list when ready.</p>
+  <p class="hint">Saved reviews and conversations are stored on this computer. Keep credentials and sensitive code out of this workspace.</p>
+</dialog>
+<dialog id="notes">
+  <button class="x flat" aria-label="Close" data-icon="close"></button><h2>Review feedback</h2>
+  <form id="saveFeedback"><label for="note">What should change?</label><textarea required maxlength="2000" id="note" rows="5"></textarea><button class="primary">Save feedback</button></form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
