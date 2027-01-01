@@ -16,8 +16,14 @@ This record covers the repository reorganization and first schema migration. The
 | SQLite checks on copied data | Integrity returned ok and the foreign key check returned no rows |
 | Parking example | PY101 on line 1, PY103 on line 7, PY102 on line 8 |
 
-## Evidence still needed
+## Earlier evidence gaps
 
 The earlier cloud browser could not open the loopback preview. Browser layout, keyboard behavior, actual Android use, Windows launcher execution and real Ollama inference remain unverified. There is no measured production capacity, verified live mail, voice or remote execution. The release gate remains open.
 
 Repeat checks against the exact commit being evaluated. Append new evidence only when it changes readiness. Keep full raw logs and private user data out of the public repository.
+
+## Browser regression · 2 January 2027 IST
+
+The starting revision `5f63197` passed 22 Python tests and the loopback preflight on Linux with Python 3.12.14 and Node 24.22.3. The first sandboxed attempt denied sockets. Running the same checks with loopback allowed passed. On that starting UI, holding project B's request in Chromium reproduced the premature persisted project ID. The fixed `project_switch` scenario passed with delayed, failed, retried, superseded and cancelled selection. A test intercepts one response to inject HTTP 503.
+
+`python scripts/browser_check.py` passed T02–T05 in headless Chromium 156.0.8078.79 with Playwright 1.62.0. The parking journey used real keyboard navigation at 1440, 768 and 360 CSS pixels, verified the selected source, task and feedback, then reopened the same disposable SQLite data after restarting the loopback server. T05 used desktop width. These are Linux browser measurements. Physical devices, assistive technology and T01 remain separate checks.

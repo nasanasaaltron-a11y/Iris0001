@@ -35,3 +35,7 @@ T10 and T11 depend on future integrations. The [evidence page](EVIDENCE.md) reco
 | PY108 | Return outside function scope |
 
 Add a positive case and a counterexample when introducing a rule. A clean static review does not prove correctness. For user bugs, capture the smallest synthetic reproducer and record the failing test before the fix and the passing output after it.
+
+## Optional Chromium suite
+
+Use a development Python environment with Playwright and an installed Chromium browser. Run `python scripts/browser_check.py` at the repository root. The runner starts a private loopback server on an unused port and uses a disposable database. `--only switch` injects a delayed and failed request. `--only parking` repeats the keyboard and restart flow at three viewport widths. No browser package is required to run IRIS or its standard preflight.

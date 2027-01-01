@@ -86,15 +86,16 @@
     </div>
   </main>
 </div>
-<dialog id="projects">
-  <button class="x flat" aria-label="Close" data-icon="close"></button><h2>Projects</h2>
+<dialog id="projects" aria-labelledby="projectTitle">
+  <button class="x flat" aria-label="Close" data-icon="close"></button><h2 id="projectTitle">Projects</h2>
   <div id="projectList"></div>
+  <p id="switchStatus" role="status"></p>
   <form id="createProject"><label for="projectInput">New project</label>
     <input id="projectInput" required maxlength="50" placeholder="Project name"><button class="primary">Create project</button>
   </form>
 </dialog>
-<dialog id="models">
-  <button class="x flat" aria-label="Close" data-icon="close"></button><h2>Local AI</h2>
+<dialog id="models" aria-labelledby="modelTitle">
+  <button class="x flat" aria-label="Close" data-icon="close"></button><h2 id="modelTitle">Local AI</h2>
   <p>IRIS uses a local Ollama service for chat. Code checks, tasks and history work without a model.</p>
   <label for="model">Installed model</label><select id="model"></select>
   <p class="hint" id="modelInfo"></p>
@@ -102,8 +103,8 @@
   <p>For a local model, install Ollama separately and run <code>ollama pull qwen3.5:4b</code> if you want to download it. Refresh this list when ready.</p>
   <p class="hint">Saved reviews and conversations are stored on this computer. Keep credentials and sensitive code out of this workspace.</p>
 </dialog>
-<dialog id="notes">
-  <button class="x flat" aria-label="Close" data-icon="close"></button><h2>Review feedback</h2>
+<dialog id="notes" aria-labelledby="notesTitle">
+  <button class="x flat" aria-label="Close" data-icon="close"></button><h2 id="notesTitle">Review feedback</h2>
   <form id="saveFeedback"><label for="note">What should change?</label><textarea required maxlength="2000" id="note" rows="5"></textarea><button class="primary">Save feedback</button></form>
 </dialog>
 <div id="toast" role="status" hidden></div>

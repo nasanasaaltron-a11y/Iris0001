@@ -59,8 +59,18 @@ window.addEventListener('unhandledrejection',event=>{
   notify(event.reason.message || 'Could not finish the action.');
   event.preventDefault();
 });
-let project=Number(localStorage.getItem('iris.project')) || 1;
+function preference(key) {
+  try {return localStorage.getItem('iris.'+key);}
+  catch {return null;}
+}
+function remember(key,value) {
+  try {localStorage.setItem('iris.'+key,String(value));}
+  catch {notify('Browser storage unavailable. Selection will last until reload.');}
+}
+let project=Number(preference('project'));
+if(!Number.isSafeInteger(project) || project<1) project=1;
 let state, active=null, dirty=false, requestVersion=0, editorVersion=0, requesting=false;
+let switchVersion=0, openVersion=0, projectVersion=0;
 
 async function api(action,fields={}) {
   const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-IRIS':'local'},
@@ -90,6 +100,9 @@ async function refresh() {
   const version=++requestVersion;
   const data=await api('state');
   if (version!==requestVersion) return;
+  renderState(data);
+}
+function renderState(data) {
   state=data;
   $('projectName').textContent=state.projects.find(p=>p.id===project).name;
   $('projectList').replaceChildren(...state.projects.map(p=>button(p.name,()=>switchTo(p.id),p.id===project?'selected':'')));
@@ -113,25 +126,58 @@ window.addEventListener('beforeunload',e=>{
     e.returnValue=true;
   }
 });
-$('switch').onclick=()=>$('projects').showModal();
+$('switch').onclick=()=>{
+  $('switchStatus').textContent='';
+  $('projects').showModal();
+};
+$('projects').onclose=()=>{switchVersion++;};
 async function switchTo(id) {
+  const choice=++switchVersion;
   if (id===project) return $('projects').close();
   if (requesting) return notify('Wait for the current reply before switching projects.');
-  if (!canReplace() || ($('question').value.trim() && !confirm('Discard the draft question?'))) return;
+  if (!canReplace() || (['question','taskName'].some(k=>$(k).value.trim()) &&
+      !confirm('Discard unsaved question or task drafts when the new project opens?'))) {
+    $('switchStatus').textContent='';
+    return;
+  }
+  // The modal keeps the old workspace intact and inert until the target is ready.
+  $('switchStatus').textContent='Opening project…';
+  let next;
+  try {
+    next=await api('state',{project:id});
+    if(!next.projects.some(p=>p.id===id) || ![next.tasks,next.chat,next.reviews].every(Array.isArray)) {
+      throw new Error('Incomplete project data.');
+    }
+  } catch(err) {
+    if(choice===switchVersion) $('switchStatus').textContent=err.message+' Select the project to retry.';
+    return;
+  }
+  if(choice!==switchVersion || !$('projects').open)return;
+  requestVersion++;
+  projectVersion++;
   project=id;
-  localStorage.setItem('iris.project',String(id));
+  remember('project',id);
   ['question','taskName','note'].forEach(key=>$(key).value='');
-  $('projects').close();
   resetEditor();
+  renderState(next);
   navigate('review');
-  await refresh();
+  $('projects').close();
 }
 $('createProject').onsubmit=async e=>{
   e.preventDefault();
-  const {id}=await api('newProject',{name:$('projectInput').value});
-  $('projectInput').value='';
-  await refresh();
-  await switchTo(id);
+  const choice=++switchVersion, form=e.currentTarget, name=$('projectInput').value;
+  const submit=form.querySelector('button');
+  submit.disabled=true;
+  try {
+    const {id}=await api('newProject',{name});
+    if($('projectInput').value===name) $('projectInput').value='';
+    if(!state.projects.some(p=>p.id===id)) {
+      state.projects.push({id,name:name.trim()});
+      $('projectList').append(button(name.trim(),()=>switchTo(id)));
+    }
+    if(choice===switchVersion && $('projects').open) await switchTo(id);
+    else await refresh();
+  } finally {submit.disabled=false;}
 };
 
 const sample=[
@@ -223,7 +269,7 @@ async function loadSample() {
 }
 $('example').onclick=loadSample;
 async function analyze(save) {
-  const version=editorVersion;
+  const version=editorVersion, scope=projectVersion;
   $('run').disabled=true;
   try{
     const result=await api(save?'review':'preview',{source:editor.value,name:$('filename').value});
@@ -233,18 +279,18 @@ async function analyze(save) {
       $('previewTag').hidden=save;
       renderResults();
     }
-    if(save){
+    if(save && scope===projectVersion){
       await refresh();
-      notify('Review saved to history.');
+      if(scope===projectVersion)notify('Review saved to history.');
     }
   }finally{$('run').disabled=false;}
 }
 $('run').onclick=()=>analyze(true);
 async function openReview(id){
   if(!canReplace())return;
-  const version=editorVersion;
+  const version=editorVersion, choice=++openVersion;
   const row=await api('open',{id});
-  if(version!==editorVersion)return;
+  if(version!==editorVersion || choice!==openVersion)return;
   resetEditor(row.name,row.source);
   active=row;
   dirty=false;
@@ -273,8 +319,11 @@ function renderResults() {
       const made=state.tasks.some(t=>t.review===saved&&t.title===title);
       const task=button(made?'View task':'+ Add task',async()=>{
         if(made)return navigate('tasks');
+        const scope=projectVersion;
         await api('task',{review:saved,title});
+        if(scope!==projectVersion)return;
         await refresh();
+        if(scope!==projectVersion)return;
         renderResults();
         notify('Task added.');
       },'flat make');
@@ -289,11 +338,13 @@ $('feedback').onclick=()=>{
 };
 $('saveFeedback').onsubmit=async e=>{
   e.preventDefault();
-  const row=active;
+  const row=active, scope=projectVersion;
   const saved=await api('feedback',{id:row.id,note:$('note').value});
+  if(scope!==projectVersion)return;
   row.feedback=saved.feedback;
-  $('notes').close();
+  if(active===row) $('notes').close();
   await refresh();
+  if(scope!==projectVersion)return;
   renderResults();
   notify('Feedback saved on this device.');
 };
@@ -332,15 +383,20 @@ function renderTasks() {
 }
 $('addTask').onsubmit=async e=>{
   e.preventDefault();
-  await api('task',{title:$('taskName').value});
-  $('taskName').value='';
-  await refresh();
+  const title=$('taskName').value, scope=projectVersion, submit=e.currentTarget.querySelector('button');
+  submit.disabled=true;
+  try {
+    await api('task',{title});
+    if(scope!==projectVersion)return;
+    if($('taskName').value===title)$('taskName').value='';
+    await refresh();
+  } finally {submit.disabled=false;}
 };
 
 let selectedModel='';
 function setModel(){
   selectedModel=$('model').value;
-  localStorage.setItem('iris.model',selectedModel);
+  remember('model',selectedModel);
   $('modelLabel').textContent=selectedModel||'Set up local AI';
   $('modelButton').classList.toggle('ready',!!selectedModel);
   $('chatHint').textContent=selectedModel?
@@ -352,7 +408,7 @@ $('model').onchange=setModel;
 async function models(){
   $('modelInfo').textContent='Checking local models…';
   const data=await api('models');
-  const mode=$('mode').value, model=localStorage.getItem('iris.model');
+  const mode=$('mode').value, model=preference('model');
   $('mode').replaceChildren(...data.modes.map(v=>new Option(v,v)));
   if(data.modes.includes(mode))$('mode').value=mode;
   $('model').replaceChildren(...data.models.map(v=>new Option(v,v)));
@@ -412,7 +468,7 @@ async function init(){
   catch (err) {
     if(project===1||err.message!=='Project not found.')throw err;
     project=1;
-    localStorage.setItem('iris.project','1');
+    remember('project',1);
     await refresh();
   }
   await Promise.all([loadSample(),models()]);
