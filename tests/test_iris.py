@@ -105,7 +105,7 @@ class Workspace(unittest.TestCase):
     @patch("backend.assistant.request")
     def test_local_model_interface(self, fake):
         fake.side_effect = [{"models": [{"name": "tiny", "size": 200}]}, {},
-                            {"message": {"content": "Try a guard."}}]
+                            {"done": True, "done_reason": "stop", "message": {"content": "Try a guard."}}]
         self.do("ask", model="tiny", mode="Review", message="Explain this snippet")
         self.assertEqual(self.do("state")["chat"][0]["answer"], "Try a guard.")
         self.assertEqual(fake.call_args.args[0], "/api/chat")

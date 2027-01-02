@@ -4,7 +4,7 @@
 
 The [adapter](../backend/assistant.py) targets Ollama on `127.0.0.1:11434`. It lists models via `/api/tags`, checks the selection via `/api/show` and submits to `/api/chat`. It filters known remote metadata, never pulls models and does not accept arbitrary inference hosts. This filter alone cannot prove the service's own network configuration.
 
-Chat modes are General, Decision, Engineering, Review, Design and Draft. Recent context contains at most two earlier question and answer pairs from the same project and mode, limited to 800 characters on each side. History visible in the UI can be longer. Context length is configured for 4,096 tokens, generation is capped at 768 tokens and one request can generate at a time. The current adapter needs better detection of truncated replies.
+Chat modes are General, Decision, Engineering, Review, Design and Draft. Recent context contains at most two earlier question and answer pairs from the same project and mode, limited to 800 characters on each side. History visible in the UI can be longer. Context length is configured for 4,096 tokens, generation is capped at 768 tokens and one request can generate at a time. The adapter accepts a reply as complete only when Ollama reports `done: true` and `done_reason: stop`. Other or missing completion metadata produces an error, preserves the question draft and does not save the partial answer. Older or incompatible Ollama versions may need an update. Live verification remains open.
 
 ## Optional setup
 

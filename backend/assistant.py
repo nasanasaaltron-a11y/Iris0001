@@ -76,6 +76,8 @@ def reply(model, mode, history, message):
     result = request("/api/chat", {"model": model, "messages": messages,
                                   "stream": False, "think": False,
                                   "options": {"num_ctx": 4096, "num_predict": 768}})
+    if result.get("done") is not True or result.get("done_reason") != "stop":
+        raise ModelError("The model response is incomplete or its completion could not be verified. Your draft is preserved; try again.")
     response = result.get("message")
     text = response.get("content") if isinstance(response, dict) else None
     if not isinstance(text, str) or not text.strip():
