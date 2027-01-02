@@ -27,3 +27,9 @@ Repeat checks against the exact commit being evaluated. Append new evidence only
 The starting revision `5f63197` passed 22 Python tests and the loopback preflight on Linux with Python 3.12.14 and Node 24.22.3. The first sandboxed attempt denied sockets. Running the same checks with loopback allowed passed. On that starting UI, holding project B's request in Chromium reproduced the premature persisted project ID. The fixed `project_switch` scenario passed with delayed, failed, retried, superseded and cancelled selection. A test intercepts one response to inject HTTP 503.
 
 `python scripts/browser_check.py` passed T02–T05 in headless Chromium 156.0.8078.79 with Playwright 1.62.0. The parking journey used real keyboard navigation at 1440, 768 and 360 CSS pixels, verified the selected source, task and feedback, then reopened the same disposable SQLite data after restarting the loopback server. T05 used desktop width. These are Linux browser measurements. Physical devices, assistive technology and T01 remain separate checks.
+
+## Additional regression checks
+
+A simulated model response with a length stop, missing completion metadata, or another unconfirmed stop reason previously returned text as if complete. The new tests reject those responses and verify no exchange is saved. A confirmed stop returns its text. These are test doubles, not a live Ollama verification.
+
+Eight concurrent linked-task requests previously returned seven distinct IDs in the observed reproduction. The focused regression passed after serializing the lookup and insert in one SQLite transaction. History paging remains open.

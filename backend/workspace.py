@@ -23,6 +23,10 @@ def run(path, request):
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         with db:
+            # Serialize the lookup and insert for a linked finding. The
+            # default deferred transaction begins too late to prevent races.
+            if request.get("action") == "task" and request.get("review") is not None:
+                db.execute("BEGIN IMMEDIATE")
             return handle(db, request)
 
 
