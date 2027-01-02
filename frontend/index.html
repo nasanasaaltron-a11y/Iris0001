@@ -79,6 +79,12 @@
         <div class="chat" id="chat" aria-live="polite"></div>
         <form id="compose">
           <textarea id="question" required maxlength="5000" rows="3" aria-label="Message" placeholder="Ask IRIS about a decision, design or code…"></textarea>
+          <div class="specialist-controls">
+            <label for="specialist">Advisory specialist</label>
+            <select id="specialist"><option value="">Use chat mode</option></select>
+            <button type="button" id="suggestSpecialist">Suggest specialist</button>
+          </div>
+          <p id="specialistInfo" class="hint" role="status">Specialists provide advice. Select one to see its limits.</p>
           <div class="tools"><select id="mode" aria-label="Mode"></select><button id="ask" class="primary">Ask IRIS <span data-icon="send"></span></button></div>
         </form>
         <p id="chatHint" class="hint"></p>

@@ -35,3 +35,9 @@ A simulated model response with a length stop, missing completion metadata, or a
 Eight concurrent linked-task requests previously returned seven distinct IDs in the observed reproduction. The focused regression passed after serializing the lookup and insert in one SQLite transaction. History paging remains open.
 
 The multi-file review module was exercised with synthetic Python, JavaScript, HTML and CSS inputs, including linked HTTP method evidence and invalid paths. Its local preview API validates project ownership and does not create a saved review. These checks do not demonstrate a browser workflow or arbitrary-language correctness.
+
+## Offline specialist routing
+
+The local multinomial Naive Bayes classifier trains on 56 handwritten synthetic examples and evaluates on 24 separate synthetic examples. The observed result was 13 correct, 11 abstentions and no incorrect predictions among the non-abstentions. A majority-class baseline correctly labeled 3 of 24. The set is small and shares vocabulary and scenarios with training, so these numbers do not establish real-world or Hindi performance. Memory usage and target-hardware performance were not measured. The 14 specialist profiles are fixed prompts, not trained models or autonomous agents.
+
+Specialist integration tests use a simulated Ollama response. No real language model was trained or tested. A headless Chromium check confirmed offline selection, suggestions and retention of the draft at a 360px viewport.

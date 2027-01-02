@@ -103,6 +103,9 @@ input[type=checkbox] {accent-color:var(--accent);width:18px;height:18px;cursor:p
 #compose {padding:12px}
 #question {width:100%;resize:vertical;background:none;border:0;font-size:15px;line-height:1.5}
 .tools {justify-content:space-between}
+.specialist-controls {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0}
+.specialist-controls select {flex:1;min-width:150px}
+#specialistInfo {margin:8px 0 14px}
 dialog {position:fixed;color:inherit;width:min(445px,94vw);background:var(--panel);border:1px solid #333f4c;border-radius:17px;padding:26px;box-shadow:0 20px 90px #0009}
 dialog::backdrop {background:#03060cac;backdrop-filter:blur(4px)}
 dialog h2 {font-size:21px;margin-bottom:20px}

@@ -178,7 +178,32 @@ def parking(browser, root):
             print("PASS parking, restart and keyboard at", width, flush=True)
 
 
-CHECKS = {"switch": project_switch, "parking": parking}
+def specialists(browser, root):
+    with live(root / "specialists.db") as url, workspace(browser, url, 360) as page:
+        page.locator("[data-page=assistant]").click()
+        expect(page.locator("#specialist option")).to_have_count(15)
+        page.locator("#question").fill("review this code diff")
+        page.locator("#suggestSpecialist").click()
+        expect(page.locator("#specialistInfo")).to_contain_text("Local trained category: review")
+        expect(page.locator("#specialist")).to_have_value("")
+        page.locator("#specialist").select_option("mail")
+        expect(page.locator("#specialistInfo")).to_contain_text("Live Gmail")
+        expect(page.locator("#mode")).to_have_value("Draft")
+        assert page.locator("#mode").is_disabled()
+        expect(page.locator("#question")).to_have_value("review this code diff")
+        assert page.locator("#ask").is_disabled()
+        no_overflow(page)
+        page.on("dialog", lambda dialog: dialog.accept())
+        page.locator("[data-page=review]").click()
+        page.locator("#run").click()
+        expect(page.locator("#discuss")).to_be_visible()
+        page.locator("#discuss").click()
+        expect(page.locator("#specialist")).to_have_value("")
+        expect(page.locator("#mode")).to_have_value("Review")
+        assert page.locator("#mode").is_enabled()
+
+
+CHECKS = {"switch": project_switch, "parking": parking, "specialists": specialists}
 
 
 def main():

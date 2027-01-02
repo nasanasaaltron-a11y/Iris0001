@@ -4,7 +4,7 @@ import json
 import sqlite3
 import threading
 
-from . import assistant
+from . import assistant, agents, local_model
 from .changes import inspect_files
 from .review import check_text, inspect_source, MAX_SOURCE, MAX_FINDINGS
 
@@ -65,6 +65,11 @@ def handle(db, req):
             "tasks": rows("SELECT * FROM task WHERE project=? ORDER BY done,id DESC"),
             "chat": rows("SELECT * FROM exchange WHERE project=? ORDER BY id DESC LIMIT 30")[::-1],
         }
+    if action == "specialists":
+        return {"specialists": agents.catalog()}
+    if action == "suggestSpecialist":
+        message = check_text(req.get("message"), "message", 5000)
+        return {"trained": local_model.predict(message), "keywords": agents.route(message)}
     if action == "previewChanges":
         return inspect_files(req.get("files"))
     if action in ("review", "preview"):
@@ -107,14 +112,25 @@ def handle(db, req):
         message = check_text(req.get("message"), "message", 5000)
         model = check_text(req.get("model"), "model", 200)
         mode = check_text(req.get("mode"), "mode", 50)
+        specialist = req.get("specialist")
+        if specialist is not None:
+            agents.specialist_instruction(specialist)
+            profile = next((p for p in agents.catalog() if p["id"] == specialist), None)
+            if not profile:
+                raise ValueError("Select a valid specialist.")
+            mode = profile["mode"]
+        history_mode = "agent:" + specialist if specialist else mode
         if not MODEL_SLOT.acquire(blocking=False):
             raise ValueError("A local model is busy. Retry when it finishes.")
         try:
             history = rows("SELECT question,answer FROM exchange WHERE project=? AND mode=? ORDER BY id DESC LIMIT 2",
-                           (pid, mode))[::-1]
-            answer = assistant.reply(model, mode, history, message)
+                           (pid, history_mode))[::-1]
+            if specialist:
+                answer = assistant.reply(model, mode, history, message, specialist=specialist)
+            else:
+                answer = assistant.reply(model, mode, history, message)
             row = db.execute("INSERT INTO exchange(project,mode,model,question,answer) VALUES(?,?,?,?,?)",
-                             (pid, mode, model, message, answer))
+                             (pid, history_mode, model, message, answer))
             return {"id": row.lastrowid}
         finally:
             MODEL_SLOT.release()

@@ -15,12 +15,14 @@ Use the exact loopback address printed at startup. The default is `http://127.0.
 | `state` | None | Project list plus selected project's reviews without source, tasks and last 30 exchanges |
 | `preview` | `name` up to 100 characters, `source` up to 50,000 | `findings` and full `total` without a save |
 | `previewChanges` | `files`, an array of 1–12 objects with `path` and `source`, at most 50,000 characters in total | Normalized files, findings and total. No data is saved or executed. See [review limits](REVIEW.md). |
+| `specialists` | None | Fourteen advisory specialist profiles, each with its stated limitations |
+| `suggestSpecialist` | `message` up to 5,000 characters | Trained category and keyword-based profile suggestions. Neither is applied automatically or persisted |
 | `review` | Same as preview | Saved review including source and ID |
 | `open` | Review `id` | Saved review including feedback |
 | `feedback` | Review `id`, `note` up to 2,000 characters | Replacement `feedback` value |
 | `task` | `title` up to 200, optional linked `review` ID | New or existing linked task `id` |
 | `status` | Task `id`, boolean `done` | Saved `done` |
-| `ask` | `mode` up to 50, installed `model` up to 200, `message` up to 5,000 | Exchange `id`. Refresh state for the answer |
+| `ask` | `mode` up to 50, installed `model` up to 200, `message` up to 5,000, optional known `specialist` | Exchange `id`. Refresh state for the answer. Specialist histories are separated by project and specialist |
 
 ### Read-only example
 

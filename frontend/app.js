@@ -394,6 +394,33 @@ $('addTask').onsubmit=async e=>{
 };
 
 let selectedModel='';
+let specialists=[];
+async function loadSpecialists(){
+  const result=await api('specialists');
+  specialists=result.specialists;
+  $('specialist').replaceChildren(new Option('Use chat mode',''),
+    ...specialists.map(p=>new Option(p.name,p.id)));
+}
+$('specialist').onchange=()=>{
+  const profile=specialists.find(p=>p.id===$('specialist').value);
+  if(profile && Array.from($('mode').options).some(option=>option.value===profile.mode))
+    $('mode').value=profile.mode;
+  $('mode').disabled=!!profile || requesting;
+  $('specialistInfo').textContent=profile?profile.description+' '+profile.limitations:
+    'Specialists provide advice. Select one to see its limits.';
+};
+$('suggestSpecialist').onclick=async()=>{
+  const message=$('question').value;
+  if(!message.trim())return notify('Enter a question first.');
+  const scope=projectVersion;
+  const result=await api('suggestSpecialist',{message});
+  if(scope!==projectVersion || message!==$('question').value)return;
+  const profile=specialists.find(p=>p.id===result.keywords.agent);
+  const trained=result.trained.category || 'uncertain';
+  $('specialistInfo').textContent='Local trained category: '+trained+
+    '. Keyword suggestion: '+(profile?.name || 'no match')+
+    '. Suggestions can be wrong. Choose a specialist yourself.';
+};
 function setModel(){
   selectedModel=$('model').value;
   remember('model',selectedModel);
@@ -411,6 +438,7 @@ async function models(){
   const mode=$('mode').value, model=preference('model');
   $('mode').replaceChildren(...data.modes.map(v=>new Option(v,v)));
   if(data.modes.includes(mode))$('mode').value=mode;
+  if($('specialist').value)$('specialist').onchange();
   $('model').replaceChildren(...data.models.map(v=>new Option(v,v)));
   if(data.models.includes(model))$('model').value=model;
   $('model').disabled=!data.models.length;
@@ -424,6 +452,8 @@ $('discuss').onclick=()=>{
   if(q.length>5000)return notify('Select a smaller function and paste it in Assistant.');
   if($('question').value.trim()&&!confirm('Replace the current draft question?'))return;
   $('question').value=q;
+  $('specialist').value='';
+  $('specialist').onchange();
   $('mode').value='Review';
   navigate('assistant');
   $('question').focus();
@@ -450,14 +480,22 @@ $('compose').onsubmit=async e=>{
   requesting=true;
   $('question').readOnly=true;
   $('ask').disabled=true;
+  $('mode').disabled=true;
+  $('specialist').disabled=true;
+  $('suggestSpecialist').disabled=true;
   $('ask').textContent='Working…';
   try{
-    await api('ask',{message:$('question').value,mode:$('mode').value,model:selectedModel});
+    const fields={message:$('question').value,mode:$('mode').value,model:selectedModel};
+    if($('specialist').value)fields.specialist=$('specialist').value;
+    await api('ask',fields);
     $('question').value='';
     await refresh();
   }finally{
     requesting=false;
     $('ask').disabled=!selectedModel;
+    $('specialist').disabled=false;
+    $('suggestSpecialist').disabled=false;
+    $('mode').disabled=!!$('specialist').value;
     $('ask').replaceChildren('Ask IRIS',icon('send'));
     $('question').readOnly=false;
   }
@@ -471,6 +509,6 @@ async function init(){
     remember('project',1);
     await refresh();
   }
-  await Promise.all([loadSample(),models()]);
+  await Promise.all([loadSample(),models(),loadSpecialists()]);
 }
 init();

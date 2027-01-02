@@ -14,6 +14,7 @@
 | Call the local service | [HTTP contract](API.md) |
 | Change SQLite or plan a migration | [Data model](DATA.md) |
 | Tune local inference or compare answers | [Model behavior and evaluation](AI.md) |
+| Inspect the offline classifier and advisory specialists | [Classifier](LOCAL-MODEL.md) and [specialist profiles](AGENTS-DESIGN.md) |
 | Plan Gmail, voice, remote execution and future tools | [Integration designs](INTEGRATIONS.md) |
 | Check permissions and risks | [Security and privacy](SECURITY.md) |
 | Plan a regression check or user acceptance test | [Test plan](TESTING.md) |

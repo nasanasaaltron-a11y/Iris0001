@@ -7,6 +7,7 @@
 - [x] Local Python static review with line references and a preview that does not save.
 - [x] Project-scoped reviews, editable feedback, tasks, and conversation storage in SQLite.
 - [x] Loopback web app, Windows launcher and an optional Ollama adapter. Model tests use a simulated service.
+- [x] Fourteen selectable advisory specialist profiles and an offline trained category suggestion. The classifier and profile instructions do not grant tool access or prove completion of their requirements.
 
 ## Delivery queue
 
@@ -17,7 +18,7 @@ Pick a task after checking current feedback. Work on the first unblocked item. K
 | I01 | Verified locally | Project switch that recovers from a failed load | Delay and fail the second load. The old project's data never appears under the new project. Retry works and unrelated edits survive. |
 | I02 | Done | Regression for invalid module-level control flow. Verified by Checks.test_return_outside_function | `return 1` at module level produces a line-1 diagnostic. A valid function containing the same return stays clean. Submitted text never executes. |
 | I03 | Browser passed, Windows open | Reproducible browser journey and clean Windows launch | Complete [T01–T04](docs/TESTING.md) with desktop, narrow layout and keyboard evidence. Record Windows separately. |
-| I04 | P0 | Trustworthy model responses and offline behavior | Incomplete and unconfirmed replies are rejected without saving. Exercise remaining missing, busy, timed out and malformed cases. Run the [real model checks](docs/AI.md) on approved hardware when available. |
+| I04 | P0 | Trustworthy model responses and offline behavior | Incomplete replies are rejected. A synthetic classifier evaluation is recorded in [local model](docs/LOCAL-MODEL.md). Exercise remaining failure cases and real Ollama checks on approved hardware. Specialist prompts are not trained language models. |
 | I05 | P1 | Bounded history and consistent task creation | Eight concurrent requests for a linked finding return one task. Prove paging has no gaps or duplicates. |
 | I06 | P1 | Project decisions, priorities and daily summary | A decision retains evidence, alternatives and outcome. Summary includes only that project's current data and labels missing information. |
 | I07 | P1 | Review more than a single Python snippet | Local API preview covers multiple files with paths, line evidence and severity. Add browser access and persistent multi-file reviews, then verify representative UI, server, ML and game cases in [Product](docs/PRODUCT.md). |
