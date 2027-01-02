@@ -14,6 +14,7 @@ Use the exact loopback address printed at startup. The default is `http://127.0.
 | `models` | No project required | `models`, `modes`, `error`. An offline discovery may return 200 with an error string |
 | `state` | None | Project list plus selected project's reviews without source, tasks and last 30 exchanges |
 | `preview` | `name` up to 100 characters, `source` up to 50,000 | `findings` and full `total` without a save |
+| `previewChanges` | `files`, an array of 1–12 objects with `path` and `source`, at most 50,000 characters in total | Normalized files, findings and total. No data is saved or executed. See [review limits](REVIEW.md). |
 | `review` | Same as preview | Saved review including source and ID |
 | `open` | Review `id` | Saved review including feedback |
 | `feedback` | Review `id`, `note` up to 2,000 characters | Replacement `feedback` value |

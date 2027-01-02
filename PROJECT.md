@@ -20,7 +20,7 @@ Pick a task after checking current feedback. Work on the first unblocked item. K
 | I04 | P0 | Trustworthy model responses and offline behavior | Incomplete and unconfirmed replies are rejected without saving. Exercise remaining missing, busy, timed out and malformed cases. Run the [real model checks](docs/AI.md) on approved hardware when available. |
 | I05 | P1 | Bounded history and consistent task creation | Eight concurrent requests for a linked finding return one task. Prove paging has no gaps or duplicates. |
 | I06 | P1 | Project decisions, priorities and daily summary | A decision retains evidence, alternatives and outcome. Summary includes only that project's current data and labels missing information. |
-| I07 | P1 | Review more than a single Python snippet | Review a small multi-file change with paths, line evidence and severity. Include representative UI, server, ML and game cases in [Product](docs/PRODUCT.md). |
+| I07 | P1 | Review more than a single Python snippet | Local API preview covers multiple files with paths, line evidence and severity. Add browser access and persistent multi-file reviews, then verify representative UI, server, ML and game cases in [Product](docs/PRODUCT.md). |
 | I08 | P1 | Permission checks and controlled project builds | Denied, expired and changed requests never execute. Approved jobs are isolated, cancellable and produce exit evidence. |
 | I09 | P1 | Mail assistant | Local drafts work offline. With separately approved integration, verify read, preview, refusal, send confirmation and revocation. |
 | I10 | P1 | Two-way voice | Demonstrate Hindi and English, interrupted playback, denied microphone, and text fallback. |

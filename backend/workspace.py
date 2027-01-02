@@ -5,6 +5,7 @@ import sqlite3
 import threading
 
 from . import assistant
+from .changes import inspect_files
 from .review import check_text, inspect_source, MAX_SOURCE, MAX_FINDINGS
 
 MODEL_SLOT = threading.Lock()
@@ -64,6 +65,8 @@ def handle(db, req):
             "tasks": rows("SELECT * FROM task WHERE project=? ORDER BY done,id DESC"),
             "chat": rows("SELECT * FROM exchange WHERE project=? ORDER BY id DESC LIMIT 30")[::-1],
         }
+    if action == "previewChanges":
+        return inspect_files(req.get("files"))
     if action in ("review", "preview"):
         name = check_text(req.get("name"), "file name", 100)
         source = check_text(req.get("source"), "Python code", MAX_SOURCE, strip=False)

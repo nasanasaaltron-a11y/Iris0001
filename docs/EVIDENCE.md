@@ -33,3 +33,5 @@ The starting revision `5f63197` passed 22 Python tests and the loopback prefligh
 A simulated model response with a length stop, missing completion metadata, or another unconfirmed stop reason previously returned text as if complete. The new tests reject those responses and verify no exchange is saved. A confirmed stop returns its text. These are test doubles, not a live Ollama verification.
 
 Eight concurrent linked-task requests previously returned seven distinct IDs in the observed reproduction. The focused regression passed after serializing the lookup and insert in one SQLite transaction. History paging remains open.
+
+The multi-file review module was exercised with synthetic Python, JavaScript, HTML and CSS inputs, including linked HTTP method evidence and invalid paths. Its local preview API validates project ownership and does not create a saved review. These checks do not demonstrate a browser workflow or arbitrary-language correctness.
